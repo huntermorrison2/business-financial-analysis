@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Performance &amp; Profitability Dashboard · Larkspur Home &amp; Outdoor (fictional)</title>
+<link rel="stylesheet" href="viz.css">
+<style>
+  .recs li { margin: 8px 0; }
+  .recs .impact { font-weight: 650; color: var(--good-text); white-space: nowrap; }
+  .recs .owner { color: var(--text-secondary); font-size: 12.5px; }
+  .scope { font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
+  .empty { padding: 40px 0; text-align: center; color: var(--text-secondary); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="dash">
+    <div>
+      <div class="eyebrow">Portfolio project · Hunter Morrison</div>
+      <h1>Business Performance &amp; Profitability</h1>
+      <p>Larkspur Home &amp; Outdoor Co. (fictional) keeps growing revenue. Is it growing profit, and where should leadership act?</p>
+    </div>
+    <div class="filters">
+      <label>Year<select id="f-year">
+        <option value="All">All (Jan 2024 – Nov 2026)</option>
+        <option value="2024">FY2024</option>
+        <option value="2025">FY2025</option>
+        <option value="2026">FY2026 YTD (Jan–Nov)</option>
+      </select></label>
+      <label>Acquisition channel<select id="f-ch">
+        <option value="All">All channels</option>
+        <option>Paid Search</option><option>Paid Social</option><option>Organic</option>
+        <option>Email/Referral</option><option>Wholesale Rep</option>
+      </select></label>
+      <label>Region<select id="f-rg">
+        <option value="All">All regions</option>
+        <option>Northeast</option><option>Southeast</option><option>Midwest</option>
+        <option>Southwest</option><option>West</option>
+      </select></label>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div id="kpis"></div>
+
+  <div class="grid">
+    <section class="card w8">
+      <h2>Monthly revenue and gross profit</h2>
+      <div class="subtitle">Net revenue after discounts and returns; gross profit after product cost, write-offs and freight</div>
+      <div id="c-rev"></div>
+    </section>
+    <section class="card w4">
+      <h2>Operating margin, trailing 12 months</h2>
+      <div class="subtitle">Operating profit ÷ revenue over the 12 months ending each month · company-level, filters do not apply</div>
+      <div id="c-om"></div>
+    </section>
+
+    <section class="card">
+      <h2>Revenue by product category</h2>
+      <div class="subtitle">Net revenue, USD</div>
+      <div id="c-cat-rev"></div>
+    </section>
+    <section class="card">
+      <h2>Gross margin by product category</h2>
+      <div class="subtitle">Gross profit ÷ revenue, after returns and freight · dashed line = average for the selection</div>
+      <div id="c-cat-gm"></div>
+    </section>
+
+    <section class="card">
+      <h2>Gross margin by discount band</h2>
+      <div class="subtitle">Consumer orders by order-level discount · hover for order counts</div>
+      <div id="c-disc"></div>
+    </section>
+    <section class="card">
+      <h2>Customer acquisition cost by channel</h2>
+      <div class="subtitle" id="cac-sub">Marketing spend ÷ new customers (first order) · consumer channels · Year filter only</div>
+      <div id="c-cac"></div>
+    </section>
+
+    <section class="card">
+      <h2>New-customer cohort retention</h2>
+      <div class="subtitle">% of new customers in each first-order quarter who ordered again within 90 / 180 / 365 days · “—” = window not complete</div>
+      <div id="c-cohort"></div>
+    </section>
+    <section class="card">
+      <h2>Operating expenses by month</h2>
+      <div class="subtitle">USD by expense category · company-level, Year filter only</div>
+      <div id="c-opex"></div>
+    </section>
+
+    <section class="card w12">
+      <h2>Regional performance</h2>
+      <div class="subtitle" id="rg-sub">Ship-to region, sorted by revenue</div>
+      <div id="c-region"></div>
+    </section>
+  </div>
+
+  <section class="insights">
+    <h2>Key findings (all data through Nov 30, 2026)</h2>
+    <ol id="insights"></ol>
+  </section>
+  <section class="insights recs">
+    <h2>Recommendations, sized on the last 12 months (Dec 2025 – Nov 2026)</h2>
+    <ol id="recs"></ol>
+    <div class="scope" id="rec-total"></div>
+  </section>
+
+  <footer class="note">
+    Synthetic data generated for this portfolio project (Larkspur Home &amp; Outdoor Co. is fictional) · Source code:
+    <a href="https://github.com/huntermorrison2/business-financial-analysis">github.com/huntermorrison2/business-financial-analysis</a>
+  </footer>
+</div>
+
+<script src="viz.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.DATA, F = Viz.fmt;
+  const $ = (id) => document.getElementById(id);
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mLabel = (m) => MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4);
+  const CATS = ['Outdoor Furniture', 'Grills & Outdoor Cooking', 'Outdoor Lighting', 'Patio & Garden Decor',
+                'Bedding & Textiles', 'Camping & Travel', 'Kitchen & Dining'];
+  const BANDS = ['0%', '1-9%', '10-14%', '15-19%', '20-24%', '25%+'];
+  const CONSUMER = ['Paid Search', 'Paid Social', 'Organic', 'Email/Referral'];
+  const REGIONS = ['Northeast', 'Southeast', 'Midwest', 'Southwest', 'West'];
+  const OPEX = [['payroll', 'Payroll'], ['marketing', 'Marketing'], ['fulfillment', 'Fulfillment'],
+                ['rent', 'Rent & Facilities'], ['software', 'Software & IT'], ['ga', 'G&A']];
+  const O = D.orders.cols.reduce((a, c, i) => (a[c] = i, a), {});
+  const P = ['m', 'rev', 'gp', 'marketing', 'payroll', 'fulfillment', 'rent', 'software', 'ga', 'opex', 'op']
+    .reduce((a, c, i) => (a[c] = i, a), {});
+
+  const sel = () => ({ y: $('f-year').value, ch: $('f-ch').value, rg: $('f-rg').value });
+  const sum = (rows, i) => rows.reduce((a, r) => a + r[i], 0);
+  const signed = (v, f) => (v >= 0 ? '+' : '−') + f(Math.abs(v));
+  const ptsFmt = (v) => signed(v * 100, (x) => x.toFixed(1)) + ' pts';
+
+  // months in the current selection and the like-for-like prior-year months
+  function periods(y) {
+    const all = D.meta.months;
+    if (y === 'All') return { cur: all, prior: null };
+    const cur = all.filter((m) => m.startsWith(y));
+    const prior = cur.map((m) => (+y - 1) + m.slice(4)).filter((m) => all.includes(m));
+    return { cur, prior: prior.length ? prior : null };
+  }
+  function orderRows(months, s) {
+    const set = new Set(months);
+    return D.orders.rows.filter((r) => set.has(r[O.m]) && (s.ch === 'All' || r[O.ch] === s.ch) && (s.rg === 'All' || r[O.rg] === s.rg));
+  }
+  function pnlRows(months) { const set = new Set(months); return D.pnl.filter((r) => set.has(r[P.m])); }
+  const matchY = (y, s) => s.y === 'All' || String(y) === s.y;
+  const matchCR = (r, s) => (s.ch === 'All' || r[1] === s.ch) && (s.rg === 'All' || r[2] === s.rg);
+
+  function render() {
+    const s = sel();
+    const { cur, prior } = periods(s.y);
+    const rows = orderRows(cur, s), prows = prior ? orderRows(prior, s) : null;
+    const rev = sum(rows, O.rev), gp = sum(rows, O.gp), orders = sum(rows, O.orders);
+    const priorLabel = s.y === '2026' ? 'vs Jan–Nov 2025' : 'vs FY' + (+s.y - 1);
+
+    // ---------------- KPIs
+    const k = [];
+    let revSub = 'Jan 2024 – Nov 2026 (35 months)', revTone;
+    if (prows && sum(prows, O.rev) > 0) {
+      const g = rev / sum(prows, O.rev) - 1;
+      revSub = signed(g, F.pct) + ' ' + priorLabel; revTone = g >= 0 ? 'good' : 'bad';
+    } else if (s.y === '2024') revSub = 'First year of data';
+    k.push({ label: 'Revenue', value: F.compactMoney(rev), sub: revSub, tone: revTone, hero: true });
+
+    const gm = rev ? gp / rev : 0;
+    let gmSub = 'Gross profit ÷ revenue', gmTone;
+    if (prows && sum(prows, O.rev) > 0) {
+      const d = gm - sum(prows, O.gp) / sum(prows, O.rev);
+      gmSub = ptsFmt(d) + ' ' + priorLabel; gmTone = d >= 0 ? 'good' : 'bad';
+    }
+    k.push({ label: 'Gross margin', value: F.pct(gm), sub: gmSub, tone: gmTone });
+
+    const pr = pnlRows(cur), op = sum(pr, P.op), om = op / sum(pr, P.rev);
+    let opSub = F.pct(om) + ' operating margin', opTone;
+    if (prior) {
+      const pp = pnlRows(prior), pom = sum(pp, P.op) / sum(pp, P.rev);
+      opSub = F.pct(om) + ' margin, ' + ptsFmt(om - pom) + ' ' + priorLabel; opTone = om - pom >= 0 ? 'good' : 'bad';
+    }
+    k.push({ label: (s.ch !== 'All' || s.rg !== 'All') ? 'Operating profit (company)' : 'Operating profit',
+             value: F.compactMoney(op), sub: opSub, tone: opTone });
+
+    const aov = orders ? rev / orders : 0;
+    let aovSub = F.num(orders) + ' orders', aovTone;
+    if (prows && sum(prows, O.orders) > 0) {
+      const g = aov / (sum(prows, O.rev) / sum(prows, O.orders)) - 1;
+      aovSub = signed(g, F.pct) + ' ' + priorLabel; aovTone = g >= 0 ? 'good' : 'bad';
+    }
+    k.push({ label: 'Average order value', value: F.money(aov), sub: aovSub, tone: aovTone });
+
+    const rr = D.repeat[`${s.y}|${s.ch}|${s.rg}`] || [0, 0];
+    const rate = rr[0] ? rr[1] / rr[0] : 0;
+    let rrSub = 'Buyers who had ordered before', rrTone;
+    if (s.y === '2025' || s.y === '2026') {
+      const pr2 = D.repeat[`${+s.y - 1}|${s.ch}|${s.rg}`];
+      if (pr2 && pr2[0]) { const d = rate - pr2[1] / pr2[0]; rrSub = ptsFmt(d) + ' vs FY' + (+s.y - 1); rrTone = d >= 0 ? 'good' : 'bad'; }
+    }
+    k.push({ label: 'Repeat-customer rate', value: F.pct(rate), sub: rrSub, tone: rrTone });
+    Viz.kpis($('kpis'), k);
+
+    // ---------------- monthly revenue vs gross profit
+    const byM = cur.map((m) => { const r = rows.filter((x) => x[O.m] === m); return [sum(r, O.rev), sum(r, O.gp)]; });
+    Viz.line($('c-rev'), { labels: cur.map(mLabel), series: [
+      { name: 'Revenue', values: byM.map((v) => v[0]) },
+      { name: 'Gross profit', values: byM.map((v) => v[1]) }], fmt: F.money, labelHeader: 'Month' });
+
+    // ---------------- TTM operating margin (company-level)
+    const lab = [], val = [];
+    for (let i = 11; i < D.pnl.length; i++) {
+      const w = D.pnl.slice(i - 11, i + 1);
+      lab.push(mLabel(D.pnl[i][P.m])); val.push(sum(w, P.op) / sum(w, P.rev));
+    }
+    const fy24 = D.pnl.slice(0, 12);
+    Viz.line($('c-om'), { labels: lab, series: [{ name: 'TTM operating margin', values: val }], fmt: F.pct,
+      labelFmt: F.pct, labelHeader: 'TTM ending' });
+
+    // ---------------- categories
+    const cat = {};
+    D.category.forEach((r) => { if (matchY(r[0], s) && matchCR(r, s)) { const c = cat[r[3]] || (cat[r[3]] = [0, 0]); c[0] += r[4]; c[1] += r[5]; } });
+    const catRows = CATS.filter((c) => cat[c]).map((c) => ({ label: c, rev: cat[c][0], gm: cat[c][1] / cat[c][0] }));
+    Viz.hbar($('c-cat-rev'), { data: catRows.map((c) => ({ label: c.label, value: c.rev })).sort((a, b) => b.value - a.value),
+      fmt: F.compactMoney, valueLabel: 'Revenue' });
+    const avgGm = catRows.reduce((a, c) => a + c.rev * c.gm, 0) / catRows.reduce((a, c) => a + c.rev, 0);
+    Viz.hbar($('c-cat-gm'), { data: catRows.map((c) => ({ label: c.label, value: c.gm })).sort((a, b) => b.value - a.value),
+      fmt: F.pct, valueLabel: 'Gross margin', ref: { value: avgGm, label: 'Avg' } });
+
+    // ---------------- discount bands (consumer)
+    const band = {};
+    D.discount.forEach((r) => { if (matchY(r[0], s) && matchCR(r, s)) { const b = band[r[3]] || (band[r[3]] = [0, 0, 0]); b[0] += r[4]; b[1] += r[5]; b[2] += r[6]; } });
+    const totOrders = Object.values(band).reduce((a, b) => a + b[0], 0);
+    if (!totOrders) {
+      $('c-disc').innerHTML = '<div class="empty">Wholesale accounts use contract pricing, not promo discounts. Select a consumer channel to see discount bands.</div>';
+    } else {
+      Viz.columns($('c-disc'), { data: BANDS.filter((b) => band[b]).map((b) => ({ label: b, value: band[b][2] / band[b][1],
+        tip: [{ name: 'Gross margin', value: F.pct(band[b][2] / band[b][1]) }, { name: 'Orders', value: F.num(band[b][0]) },
+              { name: 'Share of orders', value: F.pct(band[b][0] / totOrders) }] })),
+        fmt: F.pct, labelAll: true, labelFmt: F.pct, valueLabel: 'Gross margin', labelHeader: 'Discount band' });
+    }
+
+    // ---------------- CAC (year filter only)
+    const cac = {};
+    D.cac.forEach((r) => { if (matchY(r[0], s)) { const c = cac[r[1]] || (cac[r[1]] = [0, 0]); c[0] += r[2]; c[1] += r[3]; } });
+    Viz.hbar($('c-cac'), { data: CONSUMER.map((c) => ({ label: c, value: cac[c][0] / cac[c][1],
+      tip: [{ name: 'CAC', value: F.money2(cac[c][0] / cac[c][1]) }, { name: 'Spend', value: F.money(cac[c][0]) }, { name: 'New customers', value: F.num(cac[c][1]) }] }))
+      .sort((a, b) => b.value - a.value), fmt: F.money2, valueLabel: 'CAC' });
+    const w = cac['Wholesale Rep'];
+    $('cac-sub').textContent = 'Marketing spend ÷ new customers (first order) · Year filter only · Wholesale Rep (not shown): ' +
+      F.money(w[0] / w[1]) + ' per new account';
+
+    // ---------------- cohorts
+    const coh = {};
+    D.cohorts.forEach((r) => { if ((s.y === 'All' || r[0].startsWith(s.y)) && matchCR(r, s)) {
+      const c = coh[r[0]] || (coh[r[0]] = [0, 0, 0, 0]); for (let i = 0; i < 4; i++) c[i] += r[3 + i]; } });
+    const cq = Object.keys(coh).sort();
+    const cell = (q, i, days) => D.cohortDays[q] >= days ? F.pct(coh[q][i] / coh[q][0]) : '—';
+    Viz.table($('c-cohort'), { columns: [{ key: 'q', label: 'First-order quarter' }, { key: 'n', label: 'New customers', fmt: F.num },
+      { key: 'a', label: '≤ 90 days' }, { key: 'b', label: '≤ 180 days' }, { key: 'c', label: '≤ 365 days' }],
+      rows: cq.map((q) => ({ q: q === '2026-Q4' ? q + ' (Oct–Nov)' : q, n: coh[q][0], a: cell(q, 1, 90), b: cell(q, 2, 180), c: cell(q, 3, 365) })) });
+
+    // ---------------- opex mix
+    Viz.stacked($('c-opex'), { labels: pr.map((r) => mLabel(r[P.m])), fmt: F.money, labelHeader: 'Month',
+      series: OPEX.map(([key, name]) => ({ name, values: pr.map((r) => r[P[key]]) })) });
+
+    // ---------------- regions
+    const regRows = REGIONS.map((g) => {
+      const r = rows.filter((x) => x[O.rg] === g), p = prows ? prows.filter((x) => x[O.rg] === g) : null;
+      const rv = sum(r, O.rev), od = sum(r, O.orders);
+      return { region: g, rev: rv, growth: p && sum(p, O.rev) ? rv / sum(p, O.rev) - 1 : null,
+        gm: rv ? sum(r, O.gp) / rv : null, orders: od, aov: od ? rv / od : null,
+        disc: (() => { const c = r.filter((x) => x[O.ch] !== 'Wholesale Rep'); return sum(c, O.gross) ? sum(c, O.disc) / sum(c, O.gross) : null; })(),
+        ret: od ? sum(r, O.returns) / od : null };
+    }).filter((r) => r.orders > 0).sort((a, b) => b.rev - a.rev);
+    const opt = (f) => (v) => (v == null ? '—' : f(v));
+    Viz.table($('c-region'), { columns: [
+      { key: 'region', label: 'Region' }, { key: 'rev', label: 'Revenue', fmt: F.money },
+      { key: 'growth', label: prior ? 'Growth ' + priorLabel : 'Growth', html: (r) => r.growth == null ? '—' :
+        `<span style="color:var(${r.growth >= 0 ? '--good-text' : '--bad-text'})">${signed(r.growth, F.pct)}</span>` },
+      { key: 'gm', label: 'Gross margin', fmt: opt(F.pct) }, { key: 'orders', label: 'Orders', fmt: F.num },
+      { key: 'aov', label: 'AOV', fmt: opt(F.money) }, { key: 'disc', label: 'Consumer discount', fmt: opt(F.pct) },
+      { key: 'ret', label: 'Return rate', fmt: opt(F.pct) }], rows: regRows });
+    const unknown = sum(rows.filter((x) => x[O.rg] === 'Unknown'), O.orders);
+    $('rg-sub').textContent = 'Ship-to region, sorted by revenue' + (prior ? ' · growth is like-for-like (same months prior year)' : ' · select a year to see growth') +
+      (unknown ? ` · ${unknown} order${unknown > 1 ? 's' : ''} with no region on file not shown` : '');
+  }
+
+  // static text
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  $('insights').innerHTML = D.insights.map((t) => `<li>${esc(t)}</li>`).join('');
+  $('recs').innerHTML = D.recommendations.map((r) =>
+    `<li><b>${esc(r.title)}</b> · <span class="impact">about +${F.compactMoney(r.impact)} gross profit a year</span><br>${esc(r.text)}<br><span class="owner">Owner: ${esc(r.owner)}</span></li>`).join('');
+  $('rec-total').textContent = `Combined: about ${F.compactMoney(D.recTotal)} a year, or ${(D.recTotalPts * 100).toFixed(1)} points of operating margin on trailing-12-month revenue. Assumptions are stated in sql/03_analysis.sql (Q20-Q22).`;
+
+  // optional deep link, e.g. index.html?year=2026&ch=Paid%20Social&rg=Southeast
+  const qs = new URLSearchParams(location.search);
+  [['year', 'f-year'], ['ch', 'f-ch'], ['rg', 'f-rg']].forEach(([k, id]) => {
+    const v = qs.get(k); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; });
+  ['f-year', 'f-ch', 'f-rg'].forEach((id) => $(id).addEventListener('change', render));
+  $('reset').addEventListener('click', () => { ['f-year', 'f-ch', 'f-rg'].forEach((id) => { $(id).value = 'All'; }); render(); });
+  render();
+})();
+</script>
+</body>
+</html>
