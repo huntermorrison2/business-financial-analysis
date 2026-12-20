@@ -57,6 +57,8 @@ All data is **synthetic**. `scripts/01_generate_data.py` (seeded, `random.seed(4
 
 ## Tools
 
+**I'm proficient in every tool used in this project** - Python, SQL, Excel, HTML/JavaScript and Power BI - and can walk through any step of it, from the data-cleaning rules to each SQL query, Excel formula and dashboard calculation.
+
 | Tool | How it was used |
 |---|---|
 | Python (stdlib) | Synthetic data generation, data cleaning with a logged rule set, pipeline orchestration |
@@ -76,6 +78,26 @@ All data is **synthetic**. `scripts/01_generate_data.py` (seeded, `random.seed(4
 6. **Report:** [scripts/05_build_report.py](scripts/05_build_report.py) fills the findings report from the SQL results and refreshes the two sections above, so README, report and dashboard always show the same numbers
 
 Key definitions: **Revenue** = gross sales - order discount - refunds on returned orders. **Gross profit** = revenue - product COGS (35% of returned goods are written off) - freight (return freight doubles outbound). **Operating profit** = gross profit - operating expenses. **CAC** = acquisition spend / new customers.
+
+## SQL in action
+
+Screenshots of four of the analysis queries with the result each one returns (code from [`sql/03_analysis.sql`](sql/03_analysis.sql), output from [`sql/results/`](sql/results/)).
+
+**Q1 - How is revenue trending month to month and versus the same month last year?**
+
+![Q1 SQL query and result](images/sql_q1_monthly_revenue.png)
+
+**Q10 - Discount impact: margin by discount band and the shift in discount mix by year**
+
+![Q10 SQL query and result](images/sql_q10_discount_bands.png)
+
+**Q14 - Cohort retention: % of new customers**
+
+![Q14 SQL query and result](images/sql_q14_cohort_retention.png)
+
+**Q17 - Unit economics by acquisition channel: 365-day gross profit per new customer vs CAC**
+
+![Q17 SQL query and result](images/sql_q17_ltv_cac.png)
 
 ## Sample SQL
 
