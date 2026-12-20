@@ -1,0 +1,51 @@
+table,rule,rows_affected
+products,Removed exact duplicate rows,1
+products,Trimmed/upper-cased SKU codes,6
+products,Removed duplicate SKU rows (near-duplicates),0
+products,Mapped category aliases/casing to 7 standard categories,16
+products,Parsed list prices stored as text with $ or commas,21
+products,Imputed missing unit_cost from category median cost/list ratio,3
+customers,Removed exact duplicate rows,332
+customers,"Removed near-duplicate rows (same customer_id, different casing/spacing)",166
+customers,"Converted signup_date from MM/DD/YYYY or 'Mon DD, YYYY' to ISO YYYY-MM-DD",6637
+customers,Mapped acquisition_channel aliases/casing to 5 standard channels,3584
+customers,Mapped region abbreviations/aliases/casing to 5 standard regions,3537
+customers,Mapped segment aliases (B2C/DTC/B2B) to Consumer/Wholesale,3250
+orders,Removed exact duplicate rows,430
+orders,Removed near-duplicate rows (same order_id with different spacing/casing),172
+orders,Trimmed/upper-cased customer_id so it matches the customer table,256
+orders,Converted order_date to ISO YYYY-MM-DD,8540
+orders,Dropped orders dated outside the reporting window (year typos such as 2014/2035/2062),18
+orders,Dropped orders whose customer_id is not in the customer table,0
+orders,"Mapped channel aliases (Web, E-commerce, B2B Portal) to Online/Wholesale",4668
+orders,Mapped region abbreviations/aliases/casing to 5 standard regions,4469
+orders,Filled missing ship-to region from the customer record,648
+orders,Rescaled discounts entered as whole numbers or with % (15 or 15% -> 0.15),5519
+orders,Set blank discount_pct to 0 (no promo code recorded),182
+orders,Replaced impossible discounts (<0% or >60%) with channel-month median,7
+orders,Converted negative shipping_cost (sign error) to positive,91
+orders,Standardized returned_flag (Yes/1/TRUE/No/0/FALSE/blank) to 1/0,25062
+order_items,Removed exact duplicate rows,799
+order_items,Trimmed/upper-cased SKU codes,2796
+order_items,Dropped line items whose order was dropped (out-of-window date),40
+order_items,Dropped orphan line items (order_id not in orders export),30
+order_items,Dropped line items with an unknown SKU,0
+order_items,Dropped line items with zero or negative quantity,40
+order_items,Removed near-duplicate lines (same order_id + SKU after standardizing),0
+order_items,Parsed unit prices stored as text with $ or commas,2382
+order_items,Imputed missing unit_price with the SKU's median price in the same channel,236
+orders,Dropped orders left with no valid line items,13
+orders,Imputed missing shipping_cost with channel x line-count median,345
+customers,Signup date in the future (e.g. 2099): replaced with first order date (blank if never ordered),26
+customers,Signup date after first order (impossible): replaced with first order date,13
+customers,Filled missing region from the customer's most common ship-to region ('Unknown' if no orders),675
+orders,Filled remaining blank ship-to regions after the customer region was filled,11
+marketing_spend,Removed exact duplicate rows,3
+marketing_spend,Converted month labels like 'Jan-2024' to YYYY-MM,30
+marketing_spend,Mapped channel aliases/casing to 5 standard channels,19
+marketing_spend,Parsed spend stored as text with $ or commas,30
+marketing_spend,Removed duplicate month x channel rows after standardizing,0
+operating_expenses,Removed exact duplicate rows,4
+operating_expenses,Standardized category casing/whitespace,37
+operating_expenses,Parsed amounts stored as text with $ or commas,54
+operating_expenses,Removed duplicate month x category x subcategory rows after standardizing,0
