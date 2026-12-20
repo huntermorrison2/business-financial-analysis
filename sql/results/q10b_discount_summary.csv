@@ -1,0 +1,10 @@
+period,discount_band,orders,revenue,gross_margin_pct
+All years,0%,11714,6505869.89,0.4977
+All years,1-9%,3321,1768293.59,0.4752
+All years,10-14%,8157,4087962.96,0.4453
+All years,15-19%,5851,2836899.48,0.4062
+All years,20-24%,5163,2299007.9,0.3704
+All years,25%+,6298,2509839.02,0.298
+FY2024,Average discount (gross-sales weighted),12486,0.0922,0.4512
+FY2025,Average discount (gross-sales weighted),14236,0.1146,0.4338
+FY2026,Average discount (gross-sales weighted),13782,0.136,0.4129

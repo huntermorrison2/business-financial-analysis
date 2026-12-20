@@ -1,0 +1,7 @@
+year,segment,orders,aov_before_returns,aov,units_per_order,avg_discount
+2024,Consumer,12486,566.38,508.79,1.95,0.0921
+2025,Consumer,14236,546.57,492.52,1.94,0.1142
+2026,Consumer,13782,540.14,482.05,1.95,0.1361
+2024,Wholesale,671,3433.54,3399.65,45.24,0.0104
+2025,Wholesale,856,3592.6,3525.0,44.81,0.0102
+2026,Wholesale,952,3470.44,3382.98,44.54,0.0098

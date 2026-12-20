@@ -1,0 +1,21 @@
+check_name,failing_rows
+orders: duplicate order_id,0
+customers: duplicate customer_id,0
+orders: customer_id not in customers (orphan FK),0
+order_items: order_id not in orders (orphan FK),0
+order_items: sku not in products (orphan FK),0
+orders: no line items,0
+orders: order_date outside 2024-01-01..2026-11-30,0
+orders: discount_pct outside 0-60%,0
+orders: negative shipping_cost,0
+orders: returned flag not 0/1,0
+order_items: qty <= 0 or unit_price <= 0,0
+order_items: consumer price differs from list price,0
+order_items: wholesale price at or below unit cost,0
+products: unit_cost >= list_price,0
+customers: signup_date after first order,0
+orders: sales channel inconsistent with customer segment,0
+"marketing: spend in marketing_spend differs from Marketing opex (per month, excl. non-acquisition lines)",0
+opex: months with a missing expense category (expect 6 categories per month),0
+(info) customers with no orders in the window,5591
+(info) customers with blank signup_date,6

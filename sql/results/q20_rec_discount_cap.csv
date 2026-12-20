@@ -1,0 +1,4 @@
+scenario,orders,gross_sales,avg_discount,discount_amt,current_gross_profit,recovered_discount_if_all_kept,lost_order_share,gain_on_kept_orders,gross_profit_lost_on_dropped_orders,net_gross_profit_impact
+Low volume loss,3148,1961543.28,0.2811,551319.77,358823.93,140889.29,0.1,126800.36,35882.39,90917.97
+Base case,3148,1961543.28,0.2811,551319.77,358823.93,140889.29,0.2,112711.43,71764.79,40946.64
+High volume loss,3148,1961543.28,0.2811,551319.77,358823.93,140889.29,0.3,98622.5,107647.18,-9024.68
