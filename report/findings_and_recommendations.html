@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Larkspur Home &amp; Outdoor - Findings &amp; Recommendations</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #191919; max-width: 760px;
+         margin: 32px auto; padding: 0 20px; line-height: 1.5; font-size: 14px; }
+  h1 { font-size: 22px; line-height: 1.25; margin-bottom: 4px; }
+  h2 { font-size: 17px; margin-top: 26px; border-bottom: 1px solid #e7e7e7; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  p, li { margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid #e7e7e7; padding: 5px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  code { font-size: 12.5px; background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+  .fig { margin: 12px 0 16px; padding: 10px 12px; border: 1px solid #e7e7e7; border-radius: 10px; page-break-inside: avoid; }
+  h3, h2 { page-break-after: avoid; }
+  @page { margin: 13mm 14mm; }
+  @media print {
+    body { margin: 0 auto; font-size: 12px; line-height: 1.38; }
+    h1 { font-size: 19px; } h2 { font-size: 15px; margin-top: 16px; } h3 { font-size: 13px; margin: 10px 0 4px; }
+    p, li { margin: 3px 0; }
+    .fig { margin: 6px auto 8px; padding: 6px 10px; width: 82%; }
+    table { font-size: 11.5px; } th, td { padding: 3px 8px; }
+  }
+</style></head><body>
+<h1>Larkspur Home &amp; Outdoor Co. - Business Performance Findings &amp; Recommendations</h1>
+<p><i>Prepared by Hunter Morrison, Business Data Analyst (portfolio project). Data through 2026-11-30. All data is synthetic and the company is fictional.</i></p>
+<h2>Executive summary</h2>
+<ul>
+<li><b>Growth without operating leverage.</b> Revenue rose from $8.63M (FY2024) to $10.03M (FY2025, +16.2%) and is up 11.1% like-for-like in FY2026 YTD, but operating margin fell from 8.2% to 3.5%.</li>
+<li><b>Discounting explains most of the gross-margin decline.</b> Gross margin fell 3.8 pts (40.9% to 37.2%); at the FY2024 discount rate, FY2026 YTD would have kept $327K more, about 3.3 pts of margin.</li>
+<li><b>Two cost lines outgrew revenue:</b> fulfillment (+32.1% YTD, $24.35 to $34.76 per order) and marketing (+24.5%), led by Paid Social, whose CAC rose from $66 to $109.</li>
+<li><b>Three actions worth about $271K a year</b> (2.5 pts of operating margin on trailing-12-month revenue of $11.02M): cap promotions at 20%, move 30% of Paid Social budget to Paid Search, and cut Outdoor Furniture returns by a third.</li>
+</ul>
+<h2>Business problem</h2>
+<p>Larkspur sells home and outdoor goods online (direct to consumer) and wholesale to independent retailers. Revenue has grown every year, but leadership sees profit lagging and asked three questions: how is the business really performing once discounts, returns, freight and operating costs are included; where is margin leaking; and which changes would increase profitability most, with an estimate of the impact.</p>
+<h2>Data &amp; method</h2>
+<ul>
+<li><b>Sources (synthetic exports):</b> customers (33,219), products (124 SKUs), orders (42,983), order lines (79,820), monthly operating expenses and marketing spend by channel, Jan-2024 to Nov-2026 (clean row counts).</li>
+<li><b>Cleaning (Python, <code>scripts/02_clean_data.py</code>):</b> removed exact and near-duplicate rows, standardized channel/region/category aliases, converted three date formats, rescaled discounts entered as 15 or 15%, fixed sign errors, imputed missing costs, prices, shipping and regions, and dropped out-of-window and orphan records. Every rule and row count is in <code>data/cleaning_log.md</code>; post-cleaning checks in <code>sql/02_data_quality_checks.sql</code> all pass.</li>
+<li><b>Analysis (SQLite, <code>sql/03_analysis.sql</code>):</b> a line-level P&amp;L view (discount, refunds, 35% write-off of returned goods, outbound and return freight) rolled up to orders, customers and months; 23 numbered queries using CTEs, CASE, window functions (LAG, running totals, RANK) and cohort logic.</li>
+<li><b>Comparisons:</b> FY2026 is Jan-Nov year-to-date, so growth for 2026 is measured against Jan-Nov 2025. Recommendations are sized on the trailing twelve months (Dec-2025 to Nov-2026).</li>
+<li><b>Outputs:</b> Excel workbook with live formulas, an interactive HTML dashboard, and this report.</li>
+</ul>
+<h3>Summary P&amp;L</h3>
+<table>
+<tr><th></th><th>FY2024</th><th>FY2025</th><th>FY2026 YTD (Jan-Nov)</th></tr>
+<tr><td>Revenue</td><td>$8.63M</td><td>$10.03M</td><td>$9.86M</td></tr>
+<tr><td>Gross margin</td><td>40.9%</td><td>39.1%</td><td>37.2%</td></tr>
+<tr><td>Operating expenses</td><td>$2.82M</td><td>$3.26M</td><td>$3.33M</td></tr>
+<tr><td>Operating profit</td><td>$711K</td><td>$662K</td><td>$342K</td></tr>
+<tr><td>Operating margin</td><td>8.2%</td><td>6.6%</td><td>3.5%</td></tr>
+<tr><td>Orders</td><td>13,157</td><td>15,092</td><td>14,734</td></tr>
+<tr><td>Average order value</td><td>$656.22</td><td>$664.52</td><td>$669.48</td></tr>
+</table>
+<h2>Findings</h2>
+<div class="fig"><svg viewBox="0 0 700 196" width="100%" role="img" aria-label="Gross margin and operating margin by period" style="font-family:system-ui,sans-serif;font-size:12px"><text x="0" y="16" font-weight="600" font-size="13">Gross margin and operating margin by period</text><text x="182" y="44" text-anchor="end" fill="#191919">Gross margin FY2024</text><rect x="190" y="32" width="382.6" height="17" rx="3" fill="#257de0"/><text x="578.6" y="44" fill="#191919">40.9%</text><text x="182" y="70" text-anchor="end" fill="#191919">Gross margin FY2025</text><rect x="190" y="58" width="365.0" height="17" rx="3" fill="#257de0"/><text x="561.0" y="70" fill="#191919">39.1%</text><text x="182" y="96" text-anchor="end" fill="#191919">Gross margin FY2026 YTD</text><rect x="190" y="84" width="347.5" height="17" rx="3" fill="#257de0"/><text x="543.5" y="96" fill="#191919">37.2%</text><text x="182" y="122" text-anchor="end" fill="#191919">Operating margin FY2024</text><rect x="190" y="110" width="77.0" height="17" rx="3" fill="#257de0"/><text x="273.0" y="122" fill="#191919">8.2%</text><text x="182" y="148" text-anchor="end" fill="#191919">Operating margin FY2025</text><rect x="190" y="136" width="61.7" height="17" rx="3" fill="#257de0"/><text x="257.7" y="148" fill="#191919">6.6%</text><text x="182" y="174" text-anchor="end" fill="#191919">Operating margin FY2026 YTD</text><rect x="190" y="162" width="32.3" height="17" rx="3" fill="#257de0"/><text x="228.3" y="174" fill="#191919">3.5%</text></svg></div>
+<p><b>1. Revenue is growing; profit is not keeping up.</b> Revenue $8.63M → $10.03M (+16.2%); FY2026 YTD $9.86M (+11.1% vs Jan-Nov 2025). Operating margin 8.2% → 6.6% → 3.5% YTD; trailing-12-month operating margin is 4.1%.</p>
+<p><i>Why it matters:</i> Each extra dollar of sales is earning less. At this trajectory the business is growing into a break-even P&amp;L.</p>
+<p><b>2. Discount depth is the main margin leak.</b> Average consumer discount 9.2% (FY2024) → 13.6% (FY2026 YTD). Orders at 25%+ off rose from 10.4% to 20.3% of consumer orders and earn 29.8% gross margin vs 49.8% at full price. Holding the FY2024 discount rate would have added $327K (~3.3 pts) to FY2026 YTD gross profit.</p>
+<p><i>Why it matters:</i> Promotions are being used to buy growth. The deepest band roughly halves the margin of an order.</p>
+<div class="fig"><svg viewBox="0 0 700 196" width="100%" role="img" aria-label="Consumer gross margin by discount band (all years)" style="font-family:system-ui,sans-serif;font-size:12px"><text x="0" y="16" font-weight="600" font-size="13">Consumer gross margin by discount band (all years)</text><text x="182" y="44" text-anchor="end" fill="#191919">0%</text><rect x="190" y="32" width="382.6" height="17" rx="3" fill="#f47230"/><text x="578.6" y="44" fill="#191919">49.8%</text><text x="182" y="70" text-anchor="end" fill="#191919">1-9%</text><rect x="190" y="58" width="365.3" height="17" rx="3" fill="#f47230"/><text x="561.3" y="70" fill="#191919">47.5%</text><text x="182" y="96" text-anchor="end" fill="#191919">10-14%</text><rect x="190" y="84" width="342.3" height="17" rx="3" fill="#f47230"/><text x="538.3" y="96" fill="#191919">44.5%</text><text x="182" y="122" text-anchor="end" fill="#191919">15-19%</text><rect x="190" y="110" width="312.3" height="17" rx="3" fill="#f47230"/><text x="508.3" y="122" fill="#191919">40.6%</text><text x="182" y="148" text-anchor="end" fill="#191919">20-24%</text><rect x="190" y="136" width="284.7" height="17" rx="3" fill="#f47230"/><text x="480.7" y="148" fill="#191919">37.0%</text><text x="182" y="174" text-anchor="end" fill="#191919">25%+</text><rect x="190" y="162" width="229.1" height="17" rx="3" fill="#f47230"/><text x="425.1" y="174" fill="#191919">29.8%</text></svg></div>
+<p><b>3. Outdoor Furniture: biggest category, thinnest margin.</b> #1 category with 35.3% of FY2026 revenue but the lowest gross margin of the seven (29.8% in FY2026). In the last 12 months 16.2% of consumer furniture orders were returned vs 4.1% of other consumer orders, costing $451K of gross profit; across all three years returns cut consumer furniture margin from 39.3% to 32.5%. 2 of the FY2026 top-10 products by revenue miss the top 10 by gross profit, and both are furniture.</p>
+<p><i>Why it matters:</i> Freight and returns on bulky items quietly erase margin that the revenue ranking hides.</p>
+<p><b>4. Paid Social is getting more expensive and brings weaker customers.</b> Paid Social CAC $66 → $109 while spend grew from $104K to $271K. Only 22.7% of its new customers reorder within 365 days vs 35.1%-45.2% for Paid Search, Organic and Email/Referral. First-year gross profit per customer is $273 vs $330 for Paid Search, or 3.5x vs 4.5x the acquisition cost (customers acquired Jan-2024 to Nov-2025, so a full year is observed).</p>
+<p><i>Why it matters:</i> The fastest-growing acquisition channel is the least efficient one; the repeat-customer rate fell from 46.1% to 38.5%.</p>
+<div class="fig"><svg viewBox="0 0 700 144" width="100%" role="img" aria-label="Customer acquisition cost, FY2026 YTD (consumer channels)" style="font-family:system-ui,sans-serif;font-size:12px"><text x="0" y="16" font-weight="600" font-size="13">Customer acquisition cost, FY2026 YTD (consumer channels)</text><text x="182" y="44" text-anchor="end" fill="#191919">Paid Social</text><rect x="190" y="32" width="382.6" height="17" rx="3" fill="#00b894"/><text x="578.6" y="44" fill="#191919">$108.83</text><text x="182" y="70" text-anchor="end" fill="#191919">Paid Search</text><rect x="190" y="58" width="270.2" height="17" rx="3" fill="#00b894"/><text x="466.2" y="70" fill="#191919">$76.87</text><text x="182" y="96" text-anchor="end" fill="#191919">Email/Referral</text><rect x="190" y="84" width="77.3" height="17" rx="3" fill="#00b894"/><text x="273.3" y="96" fill="#191919">$21.99</text><text x="182" y="122" text-anchor="end" fill="#191919">Organic</text><rect x="190" y="110" width="51.8" height="17" rx="3" fill="#00b894"/><text x="247.8" y="122" fill="#191919">$14.72</text></svg></div>
+<p><b>5. Fulfillment cost is scaling faster than the business.</b> Fulfillment +37.5% in FY2025 and +32.1% YTD vs revenue +16.2% / +11.1%; 3.7% → 5.2% of revenue; cost per order $24.35 → $34.76 (3PL rate increases and a second warehouse from Jul-2025).</p>
+<p><i>Why it matters:</i> Fulfillment is the one department whose cost per unit of work is rising, so it needs a rate review, not just volume.</p>
+<p><b>6. Southeast leads; wholesale is lower-margin but very sticky.</b> Southeast grew 26.1% like-for-like in FY2026 YTD (other regions combined 6.8%) with the lowest consumer discount rate (12.5% of gross sales in FY2026 YTD, next lowest 13.8%); it moved from #4 to #1 by revenue. Wholesale is 31.6% of TTM revenue at 28.7% gross margin (consumer 41.4%), but 88.7% of accounts reorder within 180 days vs 8.6% of consumers.</p>
+<p><i>Why it matters:</i> Southeast shows growth does not require deeper discounts; wholesale is a stable base worth protecting, not a margin problem to fix.</p>
+<h2>Recommendations</h2>
+<h3>1. Cap consumer promotions at 20% off</h3>
+<ul>
+<li><b>Owner:</b> Head of E-commerce / Marketing</li>
+<li><b>Expected impact:</b> TTM orders with &gt;20% discount: 3,148 (gross sales $1.96M, average discount 28.1%). Discount recovered if all were kept at 20%: $141K. Base case assumes 20% of these orders are lost: $141K × 0.80 = $113K gained, minus $359K × 0.20 = $71.8K of gross profit lost on dropped orders = <b>$40.9K a year</b> ($90.9K if only 10% are lost; a $9K loss if 30% are lost).</li>
+<li><b>KPI to track:</b> Share of consumer orders above 20% off; consumer gross margin; conversion rate in a holdout test.</li>
+</ul>
+<h3>2. Move 30% of Paid Social budget to Paid Search</h3>
+<ul>
+<li><b>Owner:</b> Performance Marketing Manager</li>
+<li><b>Expected impact:</b> Spend moved: 30% × $309K = $92.8K. Customers forgone: $92.8K ÷ $108.92 = 852, each worth $272.55 first-year gross profit. Customers gained: $92.8K ÷ $97.97 (Paid Search CAC $78.38 + 25% for diminishing returns) = 947, each worth $329.62. Net: <b>$80K more first-year gross profit</b>, before any repeat value beyond year one.</li>
+<li><b>KPI to track:</b> CAC and 365-day repeat rate by channel; first-year gross profit per new customer.</li>
+</ul>
+<h3>3. Cut Outdoor Furniture returns by a third</h3>
+<ul>
+<li><b>Owner:</b> Merchandising + Customer Experience</li>
+<li><b>Expected impact:</b> TTM furniture orders: 4,048, returned: 657 (16.2%; other orders 4.1%). Gross profit lost to those returns: $451K ($686 per return: refunded margin, 35% write-off, return freight). Reducing the rate to 10.8% through better size/material detail, assembly content and packaging saves $451K ÷ 3 = <b>$150K a year</b> and lifts furniture margin from 30.1% to 35.1%.</li>
+<li><b>KPI to track:</b> Furniture return rate and return reasons; furniture gross margin after returns.</li>
+</ul>
+<p><b>Combined:</b> about $271K a year, 2.5 pts of operating margin on TTM revenue of $11.02M (TTM operating margin today: 4.1%). The estimates overlap slightly (fewer deep-discount orders also means fewer furniture returns), so treat the total as an upper-middle estimate.</p>
+<h2>Limitations</h2>
+<ul>
+<li>The data is synthetic. Patterns were planted to be realistic, but the magnitudes are illustrative, not benchmarks.</li>
+<li>Returns are modeled at the order level (a returned order is fully refunded); real returns are often partial.</li>
+<li>Freight is allocated to lines by sales value, not weight, so bulky-item margins are approximate.</li>
+<li>Operating expenses are company-level; channel and region views stop at gross profit.</li>
+<li>Recommendation sizing rests on stated assumptions (lost-order share, marginal CAC, achievable return reduction). Discount and channel changes should be validated with holdout tests before full rollout.</li>
+<li>First-year gross profit per customer ignores value after year one, which understates the gap between channels that retain well and those that do not.</li>
+</ul>
+</body></html>
